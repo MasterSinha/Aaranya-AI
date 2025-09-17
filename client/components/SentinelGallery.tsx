@@ -5,8 +5,8 @@ import SentinelModal from "@/components/SentinelModal";
 interface Props {
   limit?: number;
   maxCloud?: number;
-  bbox?: string; // minLon,minLat,maxLon,maxLat
-  datetime?: string; // e.g., 2024-06-01/2024-06-30
+  bbox?: string; 
+  datetime?: string; 
   refreshKey?: number;
 }
 
@@ -17,7 +17,7 @@ export default function SentinelGallery({ limit = 8, maxCloud = 20, bbox, dateti
   const [active, setActive] = useState<SentinelItemSummary | null>(null);
 
   const qs = useMemo(() => {
-    const INDIA_BBOX = [68.0, 6.0, 97.5, 37.5] as const; // India approx
+    const INDIA_BBOX = [68.0, 6.0, 97.5, 37.5] as const; 
     const clampToIndia = (s?: string) => {
       if (!s) return `${INDIA_BBOX[0]},${INDIA_BBOX[1]},${INDIA_BBOX[2]},${INDIA_BBOX[3]}`;
       const parts = s.split(",").map((n) => Number(n));

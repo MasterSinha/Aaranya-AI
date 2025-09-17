@@ -30,7 +30,34 @@ export default function Dashboard() {
     let h = 0;
     for (const ch of selectedLand.id) h = (h * 31 + ch.charCodeAt(0)) % 97;
     return (h % 3) + 1;
-  }, [selectedLand]);
+  }, [selectedLand, refreshKey]);
+
+  
+  const ndviValue = useMemo(() => {
+    if (!selectedLand) return 0.55;
+    let seed = 0;
+    for (const ch of selectedLand.id) seed += ch.charCodeAt(0);
+    
+    return ((Math.sin(seed + refreshKey) + 1) / 2 * 0.55 + 0.3).toFixed(2);
+  }, [selectedLand, refreshKey]);
+
+  
+  const ndviAlerts = useMemo(() => {
+    const nd = parseFloat(ndviValue);
+    if (nd < 0.4) {
+      return [
+        { type: "critical", title: "Crop Stress Detected", msg: "NDVI is very low. Immediate inspection required.", time: "just now" }
+      ];
+    } else if (nd < 0.6) {
+      return [
+        { type: "warning", title: "Moderate Crop Health", msg: "NDVI below optimal range. Monitor growth closely.", time: "just now" }
+      ];
+    } else {
+      return [
+        { type: "info", title: "Healthy Vegetation", msg: "NDVI indicates good plant health.", time: "just now" }
+      ];
+    }
+  }, [ndviValue]);
 
   return (
     <div className="container py-10">
@@ -39,11 +66,12 @@ export default function Dashboard() {
         <p className="text-muted-foreground">{t("realtime_snapshot")}</p>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-5">
         <StatCard icon={Leaf} label={t("crop_coverage")} value="87%" color="bg-emerald-100 text-emerald-700" />
         <StatCard icon={Droplets} label={t("soil_moisture")} value="45%" color="bg-sky-100 text-sky-700" />
         <StatCard icon={Thermometer} label={t("temp")} value="28°C" color="bg-orange-100 text-orange-700" />
         <StatCard icon={TriangleAlert} label={t("active_alerts")} value={String(alertsCount)} color="bg-yellow-100 text-yellow-700" />
+        <StatCard icon={Activity} label="NDVI (Health Index)" value={String(ndviValue)} color="bg-green-100 text-green-700" />
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
@@ -69,36 +97,33 @@ export default function Dashboard() {
             <h2 className="text-xl font-semibold">{t("alerts_notifications")}</h2>
           </div>
           <div className="grid gap-3">
-            <div className="rounded-lg border-l-4 border-red-500 bg-red-50 p-4">
-              <div className="flex items-start gap-3">
-                <TriangleAlert className="mt-0.5 size-4 text-red-600" />
-                <div>
-                  <p className="font-medium">High Pest Activity</p>
-                  <p className="text-sm text-muted-foreground">Aphids detected in Field 3. Immediate action recommended.</p>
-                  <span className="text-xs text-muted-foreground">2 hours ago</span>
+            {ndviAlerts.map((a, i) => (
+              <div
+                key={i}
+                className={`rounded-lg border-l-4 p-4 ${
+                  a.type === "critical"
+                    ? "border-red-500 bg-red-50"
+                    : a.type === "warning"
+                    ? "border-yellow-500 bg-yellow-50"
+                    : "border-emerald-600 bg-emerald-50"
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <TriangleAlert className={`mt-0.5 size-4 ${
+                    a.type === "critical"
+                      ? "text-red-600"
+                      : a.type === "warning"
+                      ? "text-yellow-600"
+                      : "text-emerald-700"
+                  }`} />
+                  <div>
+                    <p className="font-medium">{a.title}</p>
+                    <p className="text-sm text-muted-foreground">{a.msg}</p>
+                    <span className="text-xs text-muted-foreground">{a.time}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="rounded-lg border-l-4 border-yellow-500 bg-yellow-50 p-4">
-              <div className="flex items-start gap-3">
-                <TriangleAlert className="mt-0.5 size-4 text-yellow-600" />
-                <div>
-                  <p className="font-medium">Low Soil Moisture</p>
-                  <p className="text-sm text-muted-foreground">North quadrant below optimal levels.</p>
-                  <span className="text-xs text-muted-foreground">4 hours ago</span>
-                </div>
-              </div>
-            </div>
-            <div className="rounded-lg border-l-4 border-emerald-600 bg-emerald-50 p-4">
-              <div className="flex items-start gap-3">
-                <Activity className="mt-0.5 size-4 text-emerald-700" />
-                <div>
-                  <p className="font-medium">Irrigation Complete</p>
-                  <p className="text-sm text-muted-foreground">Zone A watering cycle finished successfully.</p>
-                  <span className="text-xs text-muted-foreground">1 day ago</span>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>

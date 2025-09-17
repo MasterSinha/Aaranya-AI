@@ -38,7 +38,7 @@ const App = () => (
               <Route path="/crop-health" element={<CropHealth />} />
               <Route path="/weather" element={<Weather />} />
               <Route path="/reports" element={<Reports />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

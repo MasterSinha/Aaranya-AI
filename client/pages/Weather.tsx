@@ -64,7 +64,7 @@ export default function Weather() {
 
   useEffect(() => {
     if (canFetch) fetchWeather();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [locale]);
 
   const useMyLocation = () => {
@@ -92,7 +92,7 @@ export default function Weather() {
     if (!daily) return [] as string[];
     const totalRain = daily.precipitation_sum.reduce((a, b) => a + (b || 0), 0);
     const avgMax = daily.temperature_2m_max.reduce((a, b) => a + b, 0) / daily.temperature_2m_max.length;
-    const month = new Date(daily.time[0] ?? Date.now()).getMonth() + 1; // 1..12
+    const month = new Date(daily.time[0] ?? Date.now()).getMonth() + 1; 
 
     const crops: string[] = [];
     const season = month >= 6 && month <= 10 ? "kharif" : month >= 11 || month <= 3 ? "rabi" : "zaid";

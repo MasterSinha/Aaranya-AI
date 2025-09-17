@@ -1,14 +1,35 @@
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Leaf, LineChart, ShieldAlert, Sprout } from "lucide-react";
+import { Leaf, LineChart, ShieldAlert, Sprout, AlertTriangle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "@/i18n";
 
+
+function getMockCropData() {
+  return {
+    ndvi: Math.random(),          
+    evi: Math.random(),           
+    soil: Math.floor(Math.random() * 50), 
+    temp: Math.floor(Math.random() * 40), 
+  };
+}
+
 export default function Index() {
   const { t } = useTranslation();
+  const [showRiskAlert, setShowRiskAlert] = useState(false);
+
+  useEffect(() => {
+    const data = getMockCropData();
+    const risky =
+      data.ndvi < 0.35 || data.evi < 0.3 || data.soil < 20 || data.temp > 35;
+    if (risky) {
+      setShowRiskAlert(true);
+    }
+  }, []);
 
   return (
     <div>
-      {/* Hero */}
+    
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-emerald-100 to-white" />
         <div className="relative container py-20 lg:py-28">
@@ -54,14 +75,18 @@ export default function Index() {
       {/* Features */}
       <section className="container py-16">
         <div className="mb-10 text-center">
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("precision_simple")}</h2>
-          <p className="mt-2 text-muted-foreground">Enhance this website with a modern, production‑ready interface and smart, actionable insights.</p>
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            {t("precision_simple")}
+          </h2>
+          <p className="mt-2 text-muted-foreground">
+            Enhance this website with a modern, production-ready interface and smart, actionable insights.
+          </p>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <Feature icon={<Sprout className="size-5" />} title="Soil intelligence" desc="Live moisture, pH, and nutrient signals to optimize irrigation and inputs." />
           <Feature icon={<Leaf className="size-5" />} title="Crop vitality" desc="Spectral health maps and stress detection to keep fields thriving." />
           <Feature icon={<ShieldAlert className="size-5" />} title="Pest prediction" desc="AI risk models combining weather, sensors, and historical patterns." />
-          <Feature icon={<LineChart className="size-5" />} title="Analytics" desc="KPIs, trends, and reports for data‑driven decisions and ROI." />
+          <Feature icon={<LineChart className="size-5" />} title="Analytics" desc="KPIs, trends, and reports for data-driven decisions and ROI." />
         </div>
         <div className="mt-10 flex justify-center">
           <Button asChild size="lg">

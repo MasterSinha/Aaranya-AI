@@ -73,12 +73,12 @@ export default function Soil() {
 
   const { series, paused, setPaused } = useRealtimeSeries(selectedLand?.id);
 
-  // Derived mock soil chemistry
+
   const chemistry = useMemo(() => {
     const base = strSeed(selectedLand?.id || "none") % 1000;
-    const ph = +(6 + ((base % 30) / 30) * 1.5).toFixed(2); // 6..7.5
-    const ec = +(0.8 + ((base % 70) / 70) * 1.6).toFixed(2); // 0.8..2.4 dS/m
-    const N = 20 + (base % 60); // mg/kg
+    const ph = +(6 + ((base % 30) / 30) * 1.5).toFixed(2); 
+    const ec = +(0.8 + ((base % 70) / 70) * 1.6).toFixed(2); 
+    const N = 20 + (base % 60);
     const P = 15 + ((base >> 2) % 50);
     const K = 30 + ((base >> 3) % 70);
     return { ph, ec, N, P, K };
